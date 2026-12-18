@@ -1,0 +1,6 @@
+{
+  "identifier": "main-capability",
+  "description": "主窗口能力：只开放本地 Worker 的 http://127.0.0.1 访问",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

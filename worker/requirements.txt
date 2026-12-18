@@ -1,0 +1,25 @@
+# Worker 第三方依赖（全部使用应用预装或常用稳定版本）
+# HTTP 客户端
+httpx>=0.27,<1.0
+# HTML 正文抽取
+beautifulsoup4>=4.12
+lxml>=5.0
+# 文档解析
+pypdf>=4.0
+python-docx>=1.1.1
+# 编码探测
+chardet>=5.2
+# 视频/音频流拉取与内置 FFmpeg + 二维码
+yt-dlp>=2025.1
+imageio-ffmpeg>=0.5
+qrcode>=7.4
+pillow>=10.0
+# 测试
+pytest>=8.0
+pytest-asyncio>=0.23
+# 开发用报告生成（可选，仅测试使用 reportlab 构造 PDF）
+reportlab>=4.0
+
+# 以下为可选增强能力：
+#   faster-whisper  # 本地离线 ASR（Windows 需 64 位 Python）
+#   pytesseract     # 图片/关键帧 OCR（需本机安装 Tesseract）

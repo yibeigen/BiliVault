@@ -1,0 +1,36 @@
+# Python / Worker
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# 前端
+frontend/node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# 环境变量与密钥（严禁提交）
+.env
+.env.*
+!.env.example
+
+# 数据目录（不进入版本库）
+KnowledgeDistillerData/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+
+# 桌面端
+desktop/src-tauri/target/
+
+# 会话 / 编辑器
+.box-agent/
+.box-agent-scratch/
+.playwright-mcp/
+*.log
+.DS_Store
+Thumbs.db
