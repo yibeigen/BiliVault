@@ -1,0 +1,22 @@
+{
+  "version": "0.3.0",
+  "published_at": "先行发布体验版",
+  "releases_url": "https://github.com/yibeigen/BiliVault/releases",
+  "setup": {
+    "name": "BiliVault-Setup-v0.3.0.exe",
+    "size": "67.3 MB",
+    "url": "https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Setup-v0.3.0.exe"
+  },
+  "portable": {
+    "name": "BiliVault-Windows-v0.3.0.zip",
+    "size": "84.3 MB",
+    "url": "https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Windows-v0.3.0.zip"
+  },
+  "mirrors": [],
+  "highlights": [
+    "支持按 UP 主主页一键解析合集、系列与投稿列表，支持整包勾选与断点续传",
+    "支持扫码登录 B站同步「稍后再看 / 我的收藏夹」，优先 1 秒读取官方 AI 字幕",
+    "新增「仅下载字幕稿（蒸馏推荐）」快捷模式，零 API 消耗并按博主/合集落盘 Markdown",
+    "内置软件内只读更新提醒（GitHub Releases + yibeigen.cn 静态清单兜底）"
+  ]
+}

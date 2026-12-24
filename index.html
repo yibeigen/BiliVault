@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BiliVault · B站视频知识库与 AI 蒸馏笔记 — 本地优先的 Obsidian 藏书工具</title>
+  <meta name="description" content="别让「稍后再看」和收藏夹继续吃灰。BiliVault 一键按博主 / 合集抓取 B站字幕或本地语音转写，自动沉淀为 Obsidian / NotebookLM 友好的本地 Markdown 知识库与图文笔记。">
+  <meta name="keywords" content="BiliVault,B站字幕下载,B站收藏夹转Markdown,Obsidian视频笔记,NotebookLM知识蒸馏,UP主合集归档,faster-whisper">
+  <meta name="author" content="艺杯羹 (@yibeigen)">
+  <meta name="theme-color" content="#111110" id="meta-theme-color">
+  <link rel="canonical" href="https://yibeigen.github.io/BiliVault/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BiliVault">
+  <meta property="og:title" content="BiliVault · B站视频知识库与 AI 蒸馏笔记">
+  <meta property="og:description" content="把 UP 主合集、收藏夹与稍后再看，一键沉淀为可搜索的本地 Markdown 藏书。">
+  <meta property="og:url" content="https://yibeigen.github.io/BiliVault/">
+  <meta property="og:image" content="https://yibeigen.github.io/BiliVault/assets/shot-home.png">
+
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+  <link rel="apple-touch-icon" href="./assets/icon.png">
+  <link rel="stylesheet" href="./styles.css">
+
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bilivault_site_theme_v2');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+
+  <!-- 顶部导航栏 -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="BiliVault 首页">
+        <img class="brand-mark" src="./assets/favicon.svg" alt="" width="34" height="34">
+        <span class="brand-text">
+          <span class="brand-name">BiliVault</span>
+          <span class="brand-sub">LOCAL ARCHIVE STUDIO</span>
+        </span>
+        <span class="version-pill mono" data-release-version>v0.3.0</span>
+      </a>
+
+      <nav class="site-nav" aria-label="主导航">
+        <a href="#workflow">核心工作流</a>
+        <a href="#philosophy">蒸馏理念</a>
+        <a href="#vault-preview">成品预览</a>
+        <a href="#privacy">隐私与配置</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="icon-btn"
+          id="theme-toggle"
+          aria-label="切换深色或浅色主题"
+          title="切换主题（纸墨藏书阁 / 暗房胶片）"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+
+        <a
+          class="icon-btn"
+          href="https://github.com/yibeigen/BiliVault"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="访问 BiliVault GitHub 仓库"
+          title="GitHub 仓库"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.02 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .5Z"></path>
+          </svg>
+        </a>
+
+        <a class="btn btn-primary btn-sm nav-cta" href="#download">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>下载 Windows 版</span>
+        </a>
+
+        <button
+          type="button"
+          class="icon-btn menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="展开导航菜单"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <div class="container mobile-nav-inner">
+        <a href="#workflow">核心工作流</a>
+        <a href="#philosophy">蒸馏理念</a>
+        <a href="#vault-preview">成品预览</a>
+        <a href="#privacy">隐私与配置</a>
+        <a href="#faq">常见问题</a>
+        <a class="btn btn-primary" href="#download">立即下载 Windows 版</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- 首屏 Hero（左文右 3 态 3D 体积粒子变形雕塑 + 下方 3D 透视实机展台） -->
+    <section class="hero" id="hero-section">
+      <div class="hero-ambient-glow" aria-hidden="true"></div>
+
+      <div class="container hero-container">
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="eyebrow-row">
+              <span class="eyebrow-badge">
+                <i class="status-dot ok" aria-hidden="true"></i>
+                <span>Windows 10 / 11 · 本地优先 · 体验版先行发布</span>
+              </span>
+              <span class="eyebrow-meta mono">OBSIDIAN &amp; NOTEBOOKLM READY</span>
+            </div>
+
+            <h1 class="hero-title">
+              别让「稍后再看」和收藏夹<br>
+              <span class="hero-accent-line">继续在 B站里吃灰。</span>
+            </h1>
+
+            <p class="hero-lead">
+              一键按 <strong>博主 / 合集</strong> 批量抓取官方字幕或本地转写语音，自动按目录沉淀为本地 Markdown 知识库与带关键帧截图的图文长文——不上传云端、只下字幕零 API 消耗。
+            </p>
+
+            <div class="hero-cta-group">
+              <a
+                class="btn btn-primary btn-lg"
+                id="hero-primary-cta"
+                href="https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Setup-v0.3.0.exe"
+                data-setup-link
+                data-download-trigger="setup"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>下载 Windows 安装版</span>
+                <span class="btn-meta mono" data-setup-badge>v0.3.0 · 67.3 MB</span>
+              </a>
+
+              <a
+                class="btn btn-secondary btn-lg"
+                href="https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Windows-v0.3.0.zip"
+                data-portable-link
+                data-download-trigger="portable"
+              >
+                <span>绿色免安装版 (.zip)</span>
+                <span class="btn-meta mono" data-portable-badge>84.3 MB</span>
+              </a>
+
+              <a class="btn btn-ghost btn-lg" href="#download">
+                <span>全部下载渠道</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </a>
+            </div>
+
+            <ul class="hero-proof-strip" aria-label="核心特性速览">
+              <li>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span>数据 100% 本地落盘，Cookie 本地 AES-GCM 加密</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                <span>扫码 1 秒读官方 AI 字幕，无字幕走本地 Whisper</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                <span>按「博主 / 合集」自动归类，Obsidian 打开即用</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- 右侧：3 态丝滑变形的 3D 体积粒子舞台（视频标 ⇄ 蒸馏笔记 ⇄ 知识星图） -->
+          <div class="hero-particle-col">
+            <div
+              class="hero-particle-stage"
+              id="hero-particle-stage"
+              role="application"
+              aria-roledescription="可交互的 3D 粒子形态模型"
+              tabindex="0"
+              title="滑动鼠标扰动星尘，按住拖拽旋转，点击切换形态"
+            >
+              <div class="hero-particle-aura" aria-hidden="true"></div>
+              <canvas
+                class="hero-particle-canvas"
+                id="hero-particle-logo"
+                aria-label="由 3D 动态发光粒子组成的 BiliVault 变形图标：可在视频图标、蒸馏笔记页与知识星图之间切换"
+              ></canvas>
+            </div>
+
+            <div class="morph-bar" role="tablist" aria-label="切换 3D 粒子形态">
+              <button type="button" class="morph-pill active" role="tab" aria-selected="true" data-morph-shape="logo">
+                <span class="mono">01</span> 视频采集
+              </button>
+              <button type="button" class="morph-pill" role="tab" aria-selected="false" data-morph-shape="note">
+                <span class="mono">02</span> 蒸馏笔记
+              </button>
+              <button type="button" class="morph-pill" role="tab" aria-selected="false" data-morph-shape="graph">
+                <span class="mono">03</span> 知识星图
+              </button>
+            </div>
+
+            <p class="hero-particle-hint mono">鼠标拨开粒子 · 拖拽旋转 · 点击爆散变形</p>
+          </div>
+        </div>
+
+        <!-- 首屏 3D 透视实机界面展台（滚动展开 + 鼠标 3D 倾斜 + 玻璃高光 + Z 轴悬浮徽章） -->
+        <div class="hero-stage-perspective" id="hero-stage-perspective">
+          <figure class="hero-stage" id="hero-stage">
+            <div class="stage-glare" aria-hidden="true"></div>
+
+            <!-- 悬浮 Z 轴深度卡片 -->
+            <div class="stage-float-badge stage-float-tr" aria-hidden="true">
+              <i class="status-dot ok"></i>
+              <div>
+                <strong>1 秒读取官方 AI 字幕</strong>
+                <span class="mono">FAST-PATH · ZERO TOKEN</span>
+              </div>
+            </div>
+
+            <div class="stage-float-badge stage-float-bl" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <div>
+                <strong>博主 / 合集 自动建目录</strong>
+                <span class="mono">OBSIDIAN VAULT READY</span>
+              </div>
+            </div>
+
+            <div class="window-chrome">
+              <div class="window-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="window-address mono">
+                <i class="status-dot ok" aria-hidden="true"></i>
+                <span>http://127.0.0.1:8765</span>
+                <span class="window-address-tag">本地知识采集台</span>
+              </div>
+              <button
+                type="button"
+                class="window-zoom-btn"
+                data-lightbox-src="./assets/shot-home.png"
+                data-lightbox-caption="BiliVault 本地工作台首页 — 按博主主页、同步稍后再看/收藏夹或粘贴 BV 号一键采集"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <polyline points="9 21 3 21 3 15"></polyline>
+                  <line x1="21" y1="3" x2="14" y2="10"></line>
+                  <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <span>放大实图</span>
+              </button>
+            </div>
+            <div class="window-body">
+              <img
+                src="./assets/shot-home.png"
+                alt="BiliVault 知识采集台首页实机截图，展示博主主页抓取、稍后再看同步、链接快采与三步新手建议"
+                width="1400"
+                height="880"
+                class="zoomable-img"
+                data-lightbox-src="./assets/shot-home.png"
+                data-lightbox-caption="BiliVault 本地工作台首页 — 按博主主页、同步稍后再看/收藏夹或粘贴 BV 号一键采集"
+              >
+            </div>
+            <figcaption class="hero-stage-caption">
+              <span>双击启动自动在浏览器打开本地工作台，关闭运行窗口即退出；源码计划在打磨成熟后开放。</span>
+              <span class="mono">Ctrl+K 全文检索 · 断点续传 · 多视频合并综述</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 核心工作流：交互式实机展示 -->
+    <section class="section" id="workflow">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-index mono">01 / WORKFLOW</span>
+          <h2 class="section-title">四种真实工作流，把吃灰视频变成可检索藏书</h2>
+          <p class="section-sub">
+            所有截图均取自 BiliVault v0.3.0 实机界面。切换左侧场景，查看从采集到精读的完整链路。
+          </p>
+        </div>
+
+        <div class="workbench reveal">
+          <div class="workbench-tabs" role="tablist" aria-label="核心功能场景切换">
+            <button
+              type="button"
+              class="wb-tab active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="wb-panel"
+              id="wb-tab-creator"
+              data-wb-key="creator"
+            >
+              <span class="wb-tab-num mono">01</span>
+              <span class="wb-tab-body">
+                <strong>整号 / 按合集批量抓取</strong>
+                <span>粘贴 UP 主主页链接或 UID，自动识别全部合集、系列与投稿，整包勾选、断点续传。</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="wb-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="wb-panel"
+              id="wb-tab-sync"
+              data-wb-key="sync"
+            >
+              <span class="wb-tab-num mono">02</span>
+              <span class="wb-tab-body">
+                <strong>同步「稍后再看」与收藏夹</strong>
+                <span>扫码登录 B站后直接拉取个人收藏夹与稍后再看清单，告别几百条待看堆积。</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="wb-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="wb-panel"
+              id="wb-tab-links"
+              data-wb-key="links"
+            >
+              <span class="wb-tab-num mono">03</span>
+              <span class="wb-tab-body">
+                <strong>单条链接 / BV 号快采</strong>
+                <span>直接丢入视频链接、裸 BV 号或网页文章，一行一个或混在聊天文字里都能自动提取。</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="wb-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="wb-panel"
+              id="wb-tab-reader"
+              data-wb-key="reader"
+            >
+              <span class="wb-tab-num mono">04</span>
+              <span class="wb-tab-body">
+                <strong>内置精读器与多格式导出</strong>
+                <span>带目录大纲、可点击时间戳与章节关键帧截图，支持一键复制 MD、导出离线图文 HTML 或打印 PDF。</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="workbench-stage" id="wb-panel" role="tabpanel" aria-labelledby="wb-tab-creator">
+            <div class="wb-stage-bar">
+              <div class="wb-stage-meta">
+                <span class="badge bili" id="wb-badge">最常用</span>
+                <strong id="wb-title">按博主主页读取合集与系列结构</strong>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm"
+                id="wb-zoom-btn"
+                data-lightbox-src="./assets/shot-creator.png"
+                data-lightbox-caption="按博主主页批量抓取：自动解析合集与系列目录，支持勾选整包蒸馏"
+              >
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  <line x1="11" y1="8" x2="11" y2="14"></line>
+                  <line x1="8" y1="11" x2="14" y2="11"></line>
+                </svg>
+                <span>查看高清大图</span>
+              </button>
+            </div>
+
+            <div class="wb-image-frame">
+              <img
+                id="wb-image"
+                src="./assets/shot-creator.png"
+                alt="按博主主页批量抓取合集实机演示图"
+                loading="lazy"
+                decoding="async"
+                class="zoomable-img"
+                data-lightbox-src="./assets/shot-creator.png"
+                data-lightbox-caption="按博主主页批量抓取：自动解析合集与系列目录，支持勾选整包蒸馏"
+              >
+            </div>
+
+            <div class="wb-stage-foot">
+              <p id="wb-desc">
+                支持先轻量读取主页目录再决定勾选哪些合集；已入库视频自动去重，中途中断可断点续传，落盘时自动按「博主名 / 合集名」分好文件夹。
+              </p>
+              <div class="wb-pills" id="wb-pills">
+                <span class="badge">合集自动建目录</span>
+                <span class="badge">支持按标题与时长筛选</span>
+                <span class="badge">断点续传不重复下载</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 蒸馏理念 -->
+    <section class="section section-tinted" id="philosophy">
+      <div class="container">
+        <div class="philosophy-grid reveal">
+          <div class="philosophy-copy">
+            <span class="section-index mono">02 / DISTILLATION</span>
+            <h2 class="section-title">为什么做知识蒸馏，<br>推荐先「只下字幕稿」？</h2>
+            <p class="section-sub">
+              很多人一上来就让 AI 把几十个视频全总结一遍，既花钱又丢细节。BiliVault 把「批量拿原稿」和「精选做精读」彻底拆开：
+            </p>
+
+            <div class="compare-stack">
+              <article class="compare-card is-muted">
+                <div class="compare-head">
+                  <span class="badge muted">常见误区</span>
+                  <strong>先批量让 AI 写摘要，再拿去蒸馏</strong>
+                </div>
+                <p>
+                  等于「二手信息再压缩」：UP 主最值钱的案例、边界条件和推演过程在第一轮摘要里就被删掉了，还白白消耗大量 API Token。
+                </p>
+              </article>
+
+              <article class="compare-card is-recommended" data-tilt-3d="4">
+                <div class="compare-head">
+                  <span class="badge bili">BiliVault 推荐路线</span>
+                  <strong>整包先勾「仅下载字幕稿」，零 API 消耗</strong>
+                </div>
+                <p>
+                  优先 1 秒读取官方字幕（无字幕走本地 <code>faster-whisper</code>），<strong>100% 保留原话与时间戳</strong>。拉完后整个目录直接拖进 <strong>Obsidian / NotebookLM</strong>，或只挑最核心的几条生成带截图的「图文长文」与「多篇合并综述」。
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="philosophy-visual">
+            <figure class="plate-card">
+              <div class="plate-head">
+                <span class="mono">OUTPUT PICKER · 笔记形式选择</span>
+                <button
+                  type="button"
+                  class="plate-zoom"
+                  data-lightbox-src="./assets/shot-picker.png"
+                  data-lightbox-caption="选择要生成的笔记形式：支持仅下载字幕稿（零 API）、图文长文、核心速览、学习讲义与多篇合并综述"
+                >放大查看</button>
+              </div>
+              <img
+                src="./assets/shot-picker.png"
+                alt="BiliVault 笔记形式选择界面：包含仅下载字幕稿、图文长文、核心速览、学习讲义与自测、多篇合并综述选项"
+                loading="lazy"
+                decoding="async"
+                class="zoomable-img"
+                data-lightbox-src="./assets/shot-picker.png"
+                data-lightbox-caption="选择要生成的笔记形式：支持仅下载字幕稿（零 API）、图文长文、核心速览、学习讲义与自测、多篇合并综述"
+              >
+              <figcaption class="plate-foot">
+                <span>支持四种产出组合：<strong>原声字幕稿</strong>（免 API）、<strong>图文长文</strong>（带关键帧）、<strong>核心速览</strong>、<strong>学习讲义与自测</strong>，以及跨视频<strong>多篇合并综述</strong>。</span>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 成品预览：交互式本地 Markdown 知识库模拟器 -->
+    <section class="section" id="vault-preview">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-index mono">03 / LOCAL VAULT PREVIEW</span>
+          <h2 class="section-title">下载前先看成品：直接用 Obsidian 打开就能用</h2>
+          <p class="section-sub">
+            BiliVault 会把每个视频的字幕与笔记同步落盘为规整的 Markdown 目录树。点击下方文件，直接预览实际生成效果与源码结构。
+          </p>
+        </div>
+
+        <div class="vault-explorer reveal">
+          <aside class="vault-tree" aria-label="本地目录结构示例">
+            <div class="vault-tree-head mono">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>KnowledgeDistillerData/knowledge/</span>
+            </div>
+
+            <div class="tree-body">
+              <div class="tree-folder">
+                <span class="tree-indent"></span>
+                <span class="tree-folder-name">creators / 英语的平行世界 / 合集·语法线</span>
+              </div>
+
+              <button type="button" class="tree-file active" data-sample-file="transcript">
+                <span class="tree-tag muted">字幕稿</span>
+                <span class="tree-file-name">[G164] over下 - 完整转写稿.md</span>
+              </button>
+
+              <button type="button" class="tree-file" data-sample-file="summary">
+                <span class="tree-tag busy">核心速览</span>
+                <span class="tree-file-name">[G164] over下 - 精华摘要.md</span>
+              </button>
+
+              <button type="button" class="tree-file" data-sample-file="deep_dive">
+                <span class="tree-tag ok">图文长文</span>
+                <span class="tree-file-name">[G164] over下 - 深度解析稿.md</span>
+              </button>
+
+              <div class="tree-folder" style="margin-top: 10px;">
+                <span class="tree-indent"></span>
+                <span class="tree-folder-name">topics / 跨视频合并综述</span>
+              </div>
+
+              <button type="button" class="tree-file" data-sample-file="synthesis">
+                <span class="tree-tag bili">合并总结</span>
+                <span class="tree-file-name">高效构建视频知识库 - 多篇合并综述.md</span>
+              </button>
+            </div>
+
+            <div class="vault-tree-tip">
+              <span>所有文件均为纯文本 <code>.md</code> + 本地图片，无私有格式锁定，随时可用 Obsidian、Notion、NotebookLM 或任意编辑器打开。</span>
+            </div>
+          </aside>
+
+          <div class="vault-viewer">
+            <div class="vault-viewer-bar">
+              <div class="vault-filepath mono" id="sample-path">
+                creators/英语的平行世界/合集·语法线/[G164] over下 - 完整转写稿.md
+              </div>
+              <div class="vault-viewer-controls">
+                <div class="segmented" role="tablist" aria-label="预览模式">
+                  <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-view-mode="rendered">阅读视图</button>
+                  <button type="button" class="seg-btn" role="tab" aria-selected="false" data-view-mode="raw">Markdown 源码</button>
+                </div>
+                <button type="button" class="btn btn-sm" id="copy-sample-md">复制源码</button>
+              </div>
+            </div>
+
+            <div class="vault-viewer-content" id="sample-rendered"></div>
+            <pre class="vault-viewer-raw mono" id="sample-raw" hidden></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 隐私架构与零门槛配置 -->
+    <section class="section section-tinted" id="privacy">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-index mono">04 / PRIVACY &amp; SETUP</span>
+          <h2 class="section-title">全本地隐私架构，按需配置零门槛</h2>
+          <p class="section-sub">
+            不需要注册云账号，也不强迫绑定任何付费大模型。把控制权和数据完整留在你自己的硬盘里。
+          </p>
+        </div>
+
+        <div class="pillars-grid reveal">
+          <article class="pillar-card" data-tilt-3d="5">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <h3>本地回环 + AES-GCM 加密</h3>
+            <p>
+              服务仅监听本机 <code>127.0.0.1</code>，拒绝非本机访问；B站 Cookie 与 API Key 经 AES-GCM 本地加密落盘，绝不上传给作者或第三方服务器。
+            </p>
+          </article>
+
+          <article class="pillar-card" data-tilt-3d="5">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <h3>只读版本检查，可随时关闭</h3>
+            <p>
+              启动时仅向 GitHub Releases（不可达时回退 <code>yibeigen.cn</code> 静态清单）只读获取最新版本号，不携带任何本地统计或遥测信息。
+            </p>
+          </article>
+
+          <article class="pillar-card" data-tilt-3d="5">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </div>
+            <h3>模型与转写完全自选</h3>
+            <p>
+              只下字幕稿完全不用配 AI；需要精修笔记时，兼容 DeepSeek、OpenAI、Anthropic 及本机 Ollama；无字幕视频支持本地 <code>faster-whisper</code> 离线转写。
+            </p>
+          </article>
+
+          <article class="pillar-card" data-tilt-3d="5">
+            <div class="pillar-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="9" y1="15" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <h3>清晰合规的使用边界</h3>
+            <p>
+              仅调用 B站公开接口与用户本人扫码授权会话，不支持绕过登录或破解付费/大会员内容；仅供个人学习与资料整理使用。
+            </p>
+          </article>
+        </div>
+
+        <div class="config-table-card reveal">
+          <div class="config-table-head">
+            <strong>上手前需要准备什么？一张表看清</strong>
+            <span class="mono">NO ACCOUNT REQUIRED FOR LOCAL RUN</span>
+          </div>
+          <div class="table-scroll">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th scope="col">配置项</th>
+                  <th scope="col">是否必填</th>
+                  <th scope="col">说明与建议</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>B站账号扫码</strong></td>
+                  <td><span class="badge bili">强烈建议</span></td>
+                  <td>扫码后可 <strong>1 秒读取官方 AI 字幕</strong>、稳定拉取 UP 主合集，并同步「稍后再看」与收藏夹；不登录也能处理部分单条视频。</td>
+                </tr>
+                <tr>
+                  <td><strong>AI 总结模型</strong></td>
+                  <td><span class="badge ok">可选（只下字幕免配）</span></td>
+                  <td>仅在生成「图文长文 / 精华摘要 / 合并综述」时调用；兼容 DeepSeek、OpenAI、Anthropic 与本地 Ollama。</td>
+                </tr>
+                <tr>
+                  <td><strong>语音转写（ASR）</strong></td>
+                  <td><span class="badge">可选</span></td>
+                  <td>无官方字幕的视频默认走本地 <code>faster-whisper</code> 免费离线转写，也可在设置里切换硅基流动等云端转写 API。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 下载与版本 -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-index mono">05 / DOWNLOAD</span>
+          <h2 class="section-title">下载 BiliVault <span class="mono" data-release-version>v0.3.0</span></h2>
+          <p class="section-sub">
+            支持 Windows 10 / 11（64 位）。两种版本功能完全一致，覆盖升级均自动保留你的笔记、设置与加密密钥。
+          </p>
+        </div>
+
+        <div class="download-grid reveal">
+          <!-- 安装版 -->
+          <article class="dl-card dl-card-featured" data-tilt-3d="5">
+            <div class="dl-card-top">
+              <div>
+                <span class="badge bili">推荐 · 省心升级</span>
+                <h3>Windows 安装版 (.exe)</h3>
+              </div>
+              <span class="dl-size mono" data-setup-size>67.3 MB</span>
+            </div>
+
+            <p class="dl-desc">
+              双击按向导一键安装，自动创建桌面与开始菜单快捷方式。以后发布新版本直接双击新版覆盖安装即可。
+            </p>
+
+            <ul class="dl-specs">
+              <li>安装包：<code data-setup-name>BiliVault-Setup-v0.3.0.exe</code></li>
+              <li>数据目录：<code>%LOCALAPPDATA%\BiliVault\KnowledgeDistillerData\</code></li>
+              <li>升级方式：直接运行新版安装程序覆盖，历史笔记零丢失</li>
+            </ul>
+
+            <div class="dl-actions">
+              <a
+                class="btn btn-primary btn-block"
+                href="https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Setup-v0.3.0.exe"
+                data-setup-link
+                data-download-trigger="setup"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>下载安装版</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 绿色版 -->
+          <article class="dl-card" data-tilt-3d="5">
+            <div class="dl-card-top">
+              <div>
+                <span class="badge">便携免安装</span>
+                <h3>Windows 绿色版 (.zip)</h3>
+              </div>
+              <span class="dl-size mono" data-portable-size>84.3 MB</span>
+            </div>
+
+            <p class="dl-desc">
+              无需写入系统安装目录，解压到任意磁盘或移动硬盘，双击 <code>BiliVault.exe</code> 即可启动本地工作台。
+            </p>
+
+            <ul class="dl-specs">
+              <li>压缩包：<code data-portable-name>BiliVault-Windows-v0.3.0.zip</code></li>
+              <li>数据目录：程序同级 <code>KnowledgeDistillerData\</code></li>
+              <li>升级方式：先关闭旧版窗口，解压覆盖程序文件即可</li>
+            </ul>
+
+            <div class="dl-actions">
+              <a
+                class="btn btn-secondary btn-block"
+                href="https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Windows-v0.3.0.zip"
+                data-portable-link
+                data-download-trigger="portable"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>下载绿色版</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <!-- 备用镜像 / GitHub 通道条（由 release.json 动态增强） -->
+        <div class="mirror-bar reveal" id="mirror-bar">
+          <div class="mirror-bar-left">
+            <strong>下载速度慢或无法访问 GitHub？</strong>
+            <span id="mirror-hint">可前往 GitHub Releases，或加入 <strong>QQ 交流群（1137588435）</strong> / 关注公众号「艺杯羹」获取国内高速分流包与免费激活码。</span>
+          </div>
+          <div class="mirror-bar-actions" id="mirror-links">
+            <a class="btn btn-sm" href="#contact" data-open-qq-group>加入 QQ 交流群</a>
+            <a
+              class="btn btn-sm"
+              href="https://github.com/yibeigen/BiliVault/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-releases-link
+            >GitHub Releases ↗</a>
+          </div>
+        </div>
+
+        <!-- 两个透明说明卡：SmartScreen + 免费激活机制 -->
+        <div class="notice-grid reveal">
+          <div class="notice-box">
+            <div class="notice-title">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <strong>首次运行遇到 Windows「已保护你的电脑」？</strong>
+            </div>
+            <p>
+              因独立开发体验版暂未购买商业代码签名证书，Windows SmartScreen 可能会弹出蓝色提示窗。点击弹窗里的 <strong>「更多信息」→「仍要运行」</strong> 即可正常安装启动。
+            </p>
+          </div>
+
+          <div class="notice-box">
+            <div class="notice-title">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+              </svg>
+              <strong>免费体验与公众号激活说明</strong>
+            </div>
+            <p>
+              软件<strong>完全免费使用</strong>。单条视频解析开箱即用；批量抓取、导出与合并总结只需关注公众号 <strong>「艺杯羹」</strong> 回复 <code>视频</code> 获取 4 位验证码即可永久解锁（后续开放源码时将移除门控）。
+            </p>
+          </div>
+        </div>
+
+        <!-- 最新版本更新摘要 -->
+        <div class="changelog-strip reveal">
+          <div class="changelog-meta">
+            <span class="badge ok">当前版本</span>
+            <strong class="mono" data-release-version>v0.3.0</strong>
+            <span class="muted" data-release-date>先行发布体验版</span>
+          </div>
+          <ul class="changelog-list" id="changelog-list">
+            <li>支持按 UP 主主页一键解析合集、系列与投稿列表，支持整包勾选与断点续传</li>
+            <li>支持扫码登录 B站同步「稍后再看 / 我的收藏夹」，优先 1 秒读取官方 AI 字幕</li>
+            <li>新增「仅下载字幕稿（蒸馏推荐）」快捷模式，零 API 消耗并按博主/合集落盘 Markdown</li>
+            <li>内置软件内只读更新提醒（GitHub Releases + <code>yibeigen.cn</code> 静态清单兜底）</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 常见问题 -->
+    <section class="section section-tinted" id="faq">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-index mono">06 / FAQ</span>
+          <h2 class="section-title">常见问题</h2>
+          <p class="section-sub">把大家下载前最关心的 6 个问题一次讲清楚。</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <details class="faq-item" open>
+            <summary>
+              <span>BiliVault 收费吗？为什么批量功能需要输入验证码？</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                完全免费，没有任何付费会员或订阅。单条采集直接可用；批量归档、合并总结与导出功能仅需关注作者微信公众号 <strong>「艺杯羹」</strong> 回复 <code>视频</code> 获取 4 位免费验证码，在本地输入一次即可永久激活（不联网校验，仅在本地比对加盐哈希）。后续版本打磨成熟正式开源后，将彻底移除激活门控。
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>只下载字幕稿，真的完全不需要配置 AI API Key 吗？</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                是的，<strong>零 API 配置、零 Token 费用</strong>。只要选择「仅下载字幕稿」，BiliVault 会直接抓取 B站官方字幕（或用本地 <code>faster-whisper</code> 离线转写），生成带时间戳的完整原稿 Markdown，方便你直接扔进 Obsidian 或 NotebookLM 做深度蒸馏。
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>扫码登录 B站安全吗？Cookie 会不会上传到外部服务器？</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                BiliVault 是纯本机运行的单用户程序，所有请求直接从你的电脑发出。扫码获取的 Cookie 仅使用 AES-GCM 加密后保存在你本机的 <code>KnowledgeDistillerData/</code> 中，绝不会上传给作者或任何第三方，也不会写入日志。同时内置保守单并发与退避重试，正常个人整理使用非常稳妥。
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>以后更新版本，会把我已经下载的笔记和配置覆盖掉吗？</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                不会。安装版的数据存放在 <code>%LOCALAPPDATA%\BiliVault\KnowledgeDistillerData\</code>，直接双击新版安装程序覆盖安装即可保留全部数据；绿色版发布包不包含 <code>KnowledgeDistillerData/</code> 目录，关闭旧版后直接解压覆盖程序目录也不会影响已有笔记和设置。
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>没有官方字幕的视频怎么办？支持离线转写吗？</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                遇到没有官方字幕的视频时，BiliVault 会自动回退到语音转写：默认支持本地离线 <code>faster-whisper</code> 免费转写，如果你电脑没有独立显卡或想更快处理大批长视频，也可以在「设置 → B站与媒体转写」里切换兼容 OpenAI 接口的云端 ASR 服务。
+              </p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>目前支持 macOS 或 Linux 吗？</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </summary>
+            <div class="faq-answer">
+              <p>
+                当前 <code>v0.3.0</code> 体验版优先提供 Windows 10 / 11（64 位）安装版与绿色版。底层后端基于 Python + React 跨平台架构构建，后续版本开源后，macOS 与 Linux 用户也可直接本地运行或使用后续构建包。
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 作者与交流 -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="author-card reveal" data-tilt-3d="3">
+          <div class="author-info">
+            <div class="author-head">
+              <img class="author-avatar" src="./assets/avatar.webp" alt="作者艺杯羹头像" width="54" height="54" loading="lazy">
+              <div>
+                <span class="section-index mono" style="margin-bottom:4px;">AUTHOR &amp; COMMUNITY</span>
+                <h2>由「艺杯羹」独立设计与开发</h2>
+              </div>
+            </div>
+            <p class="author-bio">
+              超出代码之外，不在框架之中。欢迎通过 GitHub Issues 提交 Bug 或新功能建议，也可以加 QQ 交流群、关注公众号获取更新通知；如果工具帮到了你，欢迎点击右侧赞赏支持，这是我持续迭代的最大动力。
+            </p>
+
+            <div class="author-links">
+              <a class="btn btn-sm" href="https://github.com/yibeigen/BiliVault" target="_blank" rel="noopener noreferrer">GitHub 仓库 ↗</a>
+              <a class="btn btn-sm" href="https://github.com/yibeigen/BiliVault/issues" target="_blank" rel="noopener noreferrer">问题反馈 Issues ↗</a>
+              <a class="btn btn-sm" href="https://yibeigen.cn" target="_blank" rel="noopener noreferrer">个人站点 yibeigen.cn ↗</a>
+              <a class="btn btn-sm" href="https://blog.csdn.net/qq_46987323" target="_blank" rel="noopener noreferrer">CSDN 博客 ↗</a>
+              <button type="button" class="btn btn-sm btn-reward" data-open-reward>
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+                <span>赞赏支持</span>
+              </button>
+            </div>
+
+            <div class="contact-chips">
+              <button type="button" class="copy-chip copy-chip-accent" data-copy-text="1137588435" data-copy-label="QQ 交流群号">
+                <span class="muted">QQ 交流群</span>
+                <code class="mono">1137588435</code>
+                <span class="copy-hint">复制</span>
+              </button>
+              <button type="button" class="copy-chip" data-copy-text="peace-83" data-copy-label="微信号">
+                <span class="muted">微信</span>
+                <code class="mono">peace-83</code>
+                <span class="copy-hint">复制</span>
+              </button>
+              <button type="button" class="copy-chip" data-copy-text="3057454077" data-copy-label="QQ 号">
+                <span class="muted">作者 QQ</span>
+                <code class="mono">3057454077</code>
+                <span class="copy-hint">复制</span>
+              </button>
+              <button type="button" class="copy-chip" data-copy-text="3057454077@qq.com" data-copy-label="邮箱">
+                <span class="muted">邮箱</span>
+                <code class="mono">3057454077@qq.com</code>
+                <span class="copy-hint">复制</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="author-qr">
+            <div class="qr-tabs" role="tablist" aria-label="切换二维码">
+              <button type="button" class="qr-tab active" role="tab" aria-selected="true" data-qr-tab="mp">
+                公众号
+              </button>
+              <button type="button" class="qr-tab" role="tab" aria-selected="false" data-qr-tab="qq">
+                QQ 交流群
+              </button>
+              <button type="button" class="qr-tab qr-tab-reward" role="tab" aria-selected="false" data-qr-tab="reward">
+                赞赏支持
+              </button>
+            </div>
+
+            <div class="qr-panel" id="qr-panel-mp">
+              <div class="qr-frame">
+                <img
+                  src="./assets/wechat-mp-qr.webp"
+                  alt="微信公众号「艺杯羹」二维码，关注后回复「视频」获取免费激活码与工具更新通知"
+                  width="280"
+                  height="112"
+                  loading="lazy"
+                  decoding="async"
+                  class="zoomable-img"
+                  data-lightbox-src="./assets/wechat-mp-qr.webp"
+                  data-lightbox-caption="微信公众号「艺杯羹」— 回复「视频」领取 4 位永久免费激活码"
+                >
+              </div>
+              <p class="qr-caption">
+                微信扫码关注 <strong>「艺杯羹」</strong><br>
+                回复 <code>视频</code> 领取 4 位永久免费激活码 &amp; 更新提醒
+              </p>
+            </div>
+
+            <div class="qr-panel" id="qr-panel-qq" hidden>
+              <div class="qr-frame qr-frame-portrait">
+                <img
+                  src="./assets/qq-group-qr.png"
+                  alt="B站蒸馏交流群 QQ 群二维码，群号 1137588435"
+                  width="210"
+                  height="280"
+                  loading="lazy"
+                  decoding="async"
+                  class="zoomable-img"
+                  data-lightbox-src="./assets/qq-group-qr.png"
+                  data-lightbox-caption="B站蒸馏交流群（QQ 群号：1137588435）— 扫码加入交流反馈与获取国内分流"
+                >
+              </div>
+              <p class="qr-caption">
+                QQ 扫码加入 <strong>「B站蒸馏交流群」</strong><br>
+                群号 <code>1137588435</code> · 使用交流、问题排查与内测更新
+              </p>
+            </div>
+
+            <div class="qr-panel" id="qr-panel-reward" hidden>
+              <div class="qr-frame qr-frame-reward">
+                <img
+                  src="./assets/reward-qr.webp"
+                  alt="微信赞赏码：如果觉得工具好用，欢迎来赞赏支持作者"
+                  width="240"
+                  height="190"
+                  loading="lazy"
+                  decoding="async"
+                  class="zoomable-img"
+                  data-lightbox-src="./assets/reward-qr.webp"
+                  data-lightbox-caption="微信扫码赞赏支持 — 感谢你请「艺杯羹」喝杯咖啡，持续打磨 BiliVault"
+                >
+              </div>
+              <p class="qr-caption">
+                微信扫码<strong>赞赏支持作者</strong><br>
+                工具免费使用，如果帮到了你欢迎请我喝杯咖啡 ^_^
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部极简收尾 CTA（与首屏 3D 粒子主视觉呼应，避免重复重绘） -->
+    <section class="finale-section" id="cta-finale" aria-labelledby="finale-heading">
+      <div class="finale-glow" aria-hidden="true"></div>
+      <div class="container finale-inner reveal">
+        <div class="finale-emblem" aria-hidden="true">
+          <img src="./assets/favicon.svg" alt="" width="56" height="56">
+        </div>
+
+        <h2 class="finale-title" id="finale-heading">开始使用 BiliVault</h2>
+        <p class="finale-sub">
+          全本地运行 · 零 API 即可抓取字幕 · 按博主 / 合集沉淀你的 Obsidian 藏书库
+        </p>
+
+        <div class="finale-actions">
+          <a
+            class="btn finale-btn-primary btn-lg"
+            href="https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Setup-v0.3.0.exe"
+            data-setup-link
+            data-download-trigger="setup"
+          >
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>下载 Windows 安装版</span>
+            <span class="btn-meta mono" data-release-version>v0.3.0</span>
+          </a>
+
+          <a class="btn finale-btn-ghost btn-lg" href="#contact" data-open-qq-group>
+            <span>加入 QQ 交流群 · 1137588435</span>
+          </a>
+
+          <a class="btn finale-btn-ghost btn-lg" href="#contact" data-open-reward>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+            <span>赞赏支持</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <div class="footer-brand">
+          <img src="./assets/favicon.svg" alt="" width="20" height="20">
+          <strong>BiliVault</strong>
+          <span class="mono muted" data-release-version>v0.3.0</span>
+          <span class="muted">· yibeigen.github.io/BiliVault</span>
+        </div>
+        <p class="footer-disclaimer">
+          本软件为独立第三方本地知识整理工具，与哔哩哔哩（Bilibili）官方无任何隶属或合作关系。仅供个人学习与资料整理，请遵守目标平台服务条款并合理控制抓取频率。
+        </p>
+      </div>
+      <div class="footer-right muted">
+        <span>© <span id="copyright-year">2026</span> 艺杯羹 · yibeigen</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 高清截图灯箱 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption" class="lightbox-caption">界面预览</span>
+        <button type="button" class="icon-btn" id="lightbox-close" data-lightbox-close aria-label="关闭大图预览">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-media">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

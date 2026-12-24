@@ -1,0 +1,7 @@
+{
+  "version": "0.3.0",
+  "release_url": "https://github.com/yibeigen/BiliVault/releases",
+  "download_url": "https://github.com/yibeigen/BiliVault/releases/download/v0.3.0/BiliVault-Setup-v0.3.0.exe",
+  "published_at": "2026-12-24T12:26:23Z",
+  "notes": "- 支持按 UP 主主页一键解析合集、系列与投稿列表\n- 支持扫码同步「稍后再看」与收藏夹，优先 1 秒读取官方 AI 字幕\n- 新增「仅下载字幕稿（蒸馏推荐）」快捷模式，零 API 消耗并按博主/合集自动落盘 Markdown"
+}
