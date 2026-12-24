@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#24221f"/>
+      <stop offset="100%" stop-color="#151412"/>
+    </linearGradient>
+    <linearGradient id="dot" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6b93"/>
+      <stop offset="100%" stop-color="#d43d65"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <rect x="8.75" y="8.75" width="238.5" height="238.5" rx="55.25" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+  <!-- Archival video frame -->
+  <rect x="52" y="64" width="152" height="128" rx="26" fill="none" stroke="#fbf9f5" stroke-width="15" stroke-linejoin="round"/>
+  <!-- Crisp play mark -->
+  <path d="M107 98.5 L161 128 L107 157.5 Z" fill="#fbf9f5" stroke="#fbf9f5" stroke-width="5" stroke-linejoin="round"/>
+  <!-- Knocked-out coral accent dot -->
+  <circle cx="196" cy="66" r="27" fill="#24221f"/>
+  <circle cx="196" cy="66" r="19" fill="url(#dot)"/>
+</svg>
